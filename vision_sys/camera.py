@@ -10,7 +10,7 @@ from inference_sdk import (
 )
 
 WORKSPACE = "eyes-on-inanimate-objects"
-WORKFLOW_ID = "xarmvision-vxarmvision-anv01-1-rfdetr-small-t1-logic"
+WORKFLOW_ID = "x-arm-vision-1-rfdetr-seg-small-t1-vx-arm-vision-1-rfdetr-seg-small-t1-logic"
 
 # ROBOFLOW LOCAL SERVER
 client = InferenceHTTPClient(
