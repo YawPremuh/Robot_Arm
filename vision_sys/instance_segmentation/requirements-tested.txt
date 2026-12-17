@@ -1,0 +1,9 @@
+# Tested with Python 3.11 on Apple Silicon. For other platforms, use
+# requirements.txt + requirements-deploy.txt and record the versions installed.
+torch==2.13.0
+torchvision==0.28.0
+numpy==2.4.6
+Pillow==12.3.0
+pycocotools==2.0.11
+onnx==1.23.2
+onnxruntime==1.32.0

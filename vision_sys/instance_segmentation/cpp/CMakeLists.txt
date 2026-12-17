@@ -1,0 +1,53 @@
+cmake_minimum_required(VERSION 3.16)
+project(lab_vision_inference LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+set(ONNXRUNTIME_ROOT "" CACHE PATH "ONNX Runtime development package prefix")
+find_path(ONNXRUNTIME_INCLUDE_DIR onnxruntime_cxx_api.h
+    HINTS "${ONNXRUNTIME_ROOT}"
+    PATH_SUFFIXES include include/onnxruntime include/onnxruntime/core/session)
+find_library(ONNXRUNTIME_LIBRARY NAMES onnxruntime
+    HINTS "${ONNXRUNTIME_ROOT}" PATH_SUFFIXES lib lib64)
+if(NOT ONNXRUNTIME_INCLUDE_DIR OR NOT ONNXRUNTIME_LIBRARY)
+    message(FATAL_ERROR "ONNX Runtime C++ SDK not found. Set ONNXRUNTIME_ROOT to its installation prefix.")
+endif()
+
+add_executable(lab_infer infer.cpp)
+target_include_directories(lab_infer PRIVATE "${ONNXRUNTIME_INCLUDE_DIR}")
+target_link_libraries(lab_infer PRIVATE "${ONNXRUNTIME_LIBRARY}")
+if(MSVC)
+    target_compile_options(lab_infer PRIVATE /W4)
+else()
+    target_compile_options(lab_infer PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+option(BUILD_OPENCV_VIEWER "Build native still-image mask visualization" OFF)
+if(BUILD_OPENCV_VIEWER)
+    find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs)
+    add_executable(lab_view visualize.cpp)
+    target_include_directories(lab_view PRIVATE "${ONNXRUNTIME_INCLUDE_DIR}" ${OpenCV_INCLUDE_DIRS})
+    target_link_libraries(lab_view PRIVATE "${ONNXRUNTIME_LIBRARY}" ${OpenCV_LIBS})
+    if(MSVC)
+        target_compile_options(lab_view PRIVATE /W4)
+    else()
+        target_compile_options(lab_view PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+endif()
+
+
+option(BUILD_OPENCV_LIVE "Build native camera and recorded-video visualization" OFF)
+if(BUILD_OPENCV_LIVE)
+    find_package(OpenCV REQUIRED COMPONENTS core imgproc videoio highgui)
+    find_package(Threads REQUIRED)
+    add_executable(lab_live live.cpp)
+    target_include_directories(lab_live PRIVATE "${ONNXRUNTIME_INCLUDE_DIR}" ${OpenCV_INCLUDE_DIRS})
+    target_link_libraries(lab_live PRIVATE "${ONNXRUNTIME_LIBRARY}" ${OpenCV_LIBS} Threads::Threads)
+    if(MSVC)
+        target_compile_options(lab_live PRIVATE /W4)
+    else()
+        target_compile_options(lab_live PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+endif()
